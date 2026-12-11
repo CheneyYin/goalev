@@ -118,37 +118,49 @@ Sunset(c) ==
   /\ sup' = sup /\ stamp' = stamp
   /\ everAdmitted' = everAdmitted /\ goalVersion' = goalVersion
 
-(* 008-Q4 复活：规格原文「复活=改回状态字段」，不加门、不重戳、不限容量。 *)
-(* 此动作按规格字面建模。它正是 NoStaleFormal / FormalCap 的被测缺口。     *)
+(* v0.1 修订 F1（spec §4）：复活=重新准入。容量门禁同 Admit（满员挤出零命中卡），*)
+(* 判据戳刷新；judge 重审三态在模型外（005-Q1，同其余 judge 动作）。              *)
 Revive(c) ==
   /\ status[c] = "demoted"
-  /\ status' = [status EXCEPT ![c] = "formal"]
-  /\ sup' = sup /\ stamp' = stamp
-  /\ neg' = neg /\ idle30' = idle30
-  /\ everAdmitted' = everAdmitted /\ goalVersion' = goalVersion
+  /\ \E e \in Card \cup {NONE} :
+       /\ (e = NONE => Cardinality(FormalCards) < CapFormal)
+       /\ (e # NONE => status[e] = "formal" /\ idle30[e]
+                        /\ Cardinality(FormalCards) = CapFormal)
+       /\ status' = IF e = NONE
+                    THEN [status EXCEPT ![c] = "formal"]
+                    ELSE [status EXCEPT ![c] = "formal", ![e] = "sunset"]
+       /\ stamp' = [stamp EXCEPT ![c] = goalVersion]
+       /\ neg' = [neg EXCEPT ![c] = 0]
+       /\ idle30' = [idle30 EXCEPT ![c] = FALSE]
+       /\ sup' = sup
+       /\ everAdmitted' = everAdmitted
+       /\ goalVersion' = goalVersion
 
 (* 011 goal 变更全库重评：人审合入后立即原子扫一遍受影响卡（staging 同评）。 *)
-(* keep=保持并重戳；reject=驳回即降级；hold=待议原地不动（另一被测缺口）。 *)
+(* keep=保持并重戳；reject=驳回即降级；hold=失效待议，当刻移出路由（v0.1 修 F2，*)
+(* spec §4：进 demoted 理由标 hold，裁定 keep 后走复活重准入）。staging 卡的   *)
+(* hold 仍为原地待议补证（011-Q3）。受影响=戳低于新版本（goalVersion+1）；v0.1 *)
+(* 修正编码：原筛条件误比旧版本致永久筛空。                                 *)
 BumpAndReEval ==
   /\ goalVersion < 2
   /\ \E f \in [Card -> Verdict] :
        /\ goalVersion' = goalVersion + 1
        /\ status' = [c \in Card |->
-             IF stamp[c] < goalVersion /\ status[c] = "formal" /\ f[c] = "reject"
+             IF stamp[c] < goalVersion + 1 /\ status[c] = "formal" /\ f[c] # "keep"
                THEN "demoted"
                ELSE status[c]]
        /\ stamp' = [c \in Card |->
-             IF stamp[c] < goalVersion /\ status[c] \in {"formal", "staging"}
+             IF stamp[c] < goalVersion + 1 /\ status[c] \in {"formal", "staging"}
                 /\ f[c] = "keep"
                THEN goalVersion + 1
                ELSE stamp[c]]
        /\ everAdmitted' = everAdmitted
        /\ neg' = [c \in Card |->
-             IF stamp[c] < goalVersion /\ status[c] = "formal" /\ f[c] = "reject"
+             IF stamp[c] < goalVersion + 1 /\ status[c] = "formal" /\ f[c] # "keep"
                THEN 0
                ELSE neg[c]]
        /\ idle30' = [c \in Card |->
-             IF stamp[c] < goalVersion /\ status[c] = "formal" /\ f[c] = "reject"
+             IF stamp[c] < goalVersion + 1 /\ status[c] = "formal" /\ f[c] # "keep"
                THEN FALSE
                ELSE idle30[c]]
        /\ sup' = sup

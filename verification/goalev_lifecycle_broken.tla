@@ -1,11 +1,15 @@
 ---- MODULE goalev_lifecycle_broken ----
 (***************************************************************************)
-(* 负控制（错引用）：故意植入三处破坏。                                     *)
+(* 负控制（错引用）：故意植入五处破坏。                                     *)
 (* 1. UngatedPromote：无门禁晋升 → 破 NoUngatedFormal                      *)
 (* 2. AdmitFull：无视容量准入 → 破 FormalCap                                *)
 (* 3. SelfSupersede：自我替代 → 破 NoSelfSup 与 SupLinkConsistent           *)
-(* 主模型（goalev_lifecycle.tla）不含这三条。此模型必须红；红了检查器才算  *)
-(* 有牙齿。正确语义见主模型。                                              *)
+(* 4. TwoCycle / 5. ThreeCycle：sup 环 → 破 NoCycle2 / NoCycle3             *)
+(* 另含 v0 原语义两处（即 v0.1 修复前的主模型行为）：                       *)
+(* 6. Revive 无约束（不带容量与重戳）→ 破 FormalCap 与 NoStaleFormal        *)
+(* 7. BumpAndReEval 旧筛版本条件（恒筛空，重评空转）→ 破 NoStaleFormal      *)
+(* 此模型必须红；红了检查器才算有牙齿，且证明 v0.1 两项修复是承重的。       *)
+(* 正确语义见主模型 goalev_lifecycle.tla。                                  *)
 (***************************************************************************)
 EXTENDS Naturals, FiniteSets
 
