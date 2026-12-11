@@ -3,7 +3,7 @@ id: "007"
 title: "与 memexp 的隔离与毕业桥"
 type: grilling
 status: open
-assignee: ""
+assignee: "yanchengyu"
 blocked-by: []
 labels: ["wayfinder:grilling"]
 ---
