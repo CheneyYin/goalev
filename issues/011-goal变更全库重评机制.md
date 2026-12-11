@@ -3,7 +3,7 @@ id: "011"
 title: "goal 变更全库重评机制"
 type: grilling
 status: open
-assignee: ""
+assignee: "yanchengyu"
 blocked-by: []
 labels: ["wayfinder:grilling"]
 ---
