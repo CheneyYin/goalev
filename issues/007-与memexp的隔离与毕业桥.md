@@ -2,7 +2,7 @@
 id: "007"
 title: "与 memexp 的隔离与毕业桥"
 type: grilling
-status: open
+status: closed
 assignee: "yanchengyu"
 blocked-by: []
 labels: ["wayfinder:grilling"]
@@ -11,3 +11,10 @@ labels: ["wayfinder:grilling"]
 ## Question
 
 与 memexp 的关系边界：完全隔离（无桥，各自演化）vs 规格内锁一条默认关的「毕业桥」（某 agent 正式区稳定 N 期的经验，经人工确认单向贡献 memexp）？若留桥：触发条件、人工确认环节、桥的方向性（只出不进）。共享面裁定：技能目录、SKILL.md 安装面板是否复用。已在图前裁定「独立系统、默认隔离」；本票锁的是规格里写不写这条桥及其参数。
+
+## Resolution（2026-12-11，两问裁定：Q1=B、Q2=A）
+
+1. **完全隔离，规格零桥**（用户裁定 B——**推翻图前意向**）：图前意向「默认隔离、只留人工确认的可选毕业桥」经本票 grilling 后被取代为**完全隔离**——毕业桥（稳定 N 期→人工确认→单向贡献 memexp）不写进规格。理由记录：①桥即隐性耦合，连「默认关」也是规格里要维护的表面；②个体→团队的经验流动若真需要，人肉复制即可发生，无需系统背书；③零桥让 goalev 规格内没有任何 memexp 符号，边界最干净。原推荐 A（显式出口可审计）被否，代价自认：若将来确有反哺需求，无门禁无留痕的复制不可审计——届时再开新票立桥，不走本票后门。
+2. **安装面完全独立**（用户裁定 A）：四张 goalev skill 走 harness 原生 skills 机制安装（放 harness skills 目录即装，票 001 核实的跨 harness 标准面），不复用 memexp 安装面板/技能目录管理；无服务端无面板诉求（006 已裁纯 skills）。共享基础设施属隐性耦合，一并切断。
+
+**综合效果：goalev 与 memexp 在规格层面零耦合**——无桥、无共享面、无回流；两系统仅共处同一生态（harness skills 标准），各自演化。地图 Notes 的图前前提行已同步更正。
