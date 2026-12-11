@@ -1,0 +1,3 @@
+verification/states/
+verification/*_TTrace_*.tla
+verification/*_TTrace_*.bin
