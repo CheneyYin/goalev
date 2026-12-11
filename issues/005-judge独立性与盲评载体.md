@@ -3,7 +3,7 @@ id: "005"
 title: "judge 独立性与盲评载体"
 type: grilling
 status: open
-assignee: ""
+assignee: "yanchengyu"
 blocked-by: []
 labels: ["wayfinder:grilling"]
 ---
