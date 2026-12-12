@@ -11,7 +11,7 @@ description: goalev 反馈回报。任务收尾时记录用卡与判据对照结
 
 ## 记账
 
-1. 追加式写 `experiences/.feedback/ledger.md`（006-Q3）。一行结构：卡名列表、任务结果（对照 goal.md 判据的成功、失败、部分）、证据引用。
+1. 追加式写 `experiences/.feedback/ledger.md`（006-Q3）。一行结构：ISO 时间戳（YYYY-MM-DD）、卡名列表、任务结果（对照 goal.md 判据的成功、失败、部分）、证据引用。时间戳是 30 天零命中日落的计算基准（008-Q1 的 N 依赖）。
 2. 结果判定口径来自判据卡观测指标，不是 agent 自评（006-Q3）。
 3. 查重处置留痕同走本账本（010-Q4）。
 

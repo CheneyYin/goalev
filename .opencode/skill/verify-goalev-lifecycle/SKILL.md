@@ -23,7 +23,7 @@ cd /home/yanchengyu/workspace/goal/verification
 /home/yanchengyu/.local/share/tla/jdk11/bin/java -cp /home/yanchengyu/.local/share/tla/tla2tools-1.8.0.jar tlc2.TLC -deadlock -continue -config goalev_lifecycle.cfg goalev_lifecycle.tla
 ```
 
-`-deadlock` 必带：全体卡退役、goal 到顶是合法终态，缺它 TLC 提前终止并漏报（2026-12-12 首跑实证）。完整探索约 30 秒、28,655 可达态。
+`-deadlock` 必带：全体卡退役、goal 到顶是合法终态，缺它 TLC 提前终止并漏报（2026-12-12 首跑实证）。完整探索约 3 秒、11,159 可达态（154,258 states generated）。
 
 ## 怎么读结果
 

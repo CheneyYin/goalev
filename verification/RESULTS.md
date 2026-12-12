@@ -17,7 +17,9 @@
 
 ## 逐不变量探针（v0.1 主模型 vs 负控制）
 
-| 不变量 | 主模型 v0.1 | 负控制 |
+负控制口径（interrogate F14 修正）：full cfg 一趟复跑触红 6/7（TLC 首反例终止顺序使 SupLinkConsistent 不先触）；**逐项探针=每不变量单独 cfg、首反例即停、秒级**，七项全红。下表数据来自逐项 cfg（命令：`printf 'SPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT <名>\n' > p.cfg; TLC -deadlock -config p.cfg goalev_lifecycle_broken.tla`）：
+
+| 不变量 | 主模型 v0.1 | 负控制（逐项 cfg） |
 |---|---|---|
 | NoUngatedFormal（formal 必过过门） | 成立 | 红（UngatedPromote） |
 | FormalCap（正式区 ≤ 封顶，抽象 2） | 成立 | 红（AdmitFull；无约束复活） |
