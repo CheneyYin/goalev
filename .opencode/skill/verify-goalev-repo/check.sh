@@ -46,10 +46,11 @@ genfail=$(echo "$gensk" | grep -c '^FAIL')
 [ "$genfail" = 0 ] && ok "四件套契约门禁全绿（$(echo "$gensk"|grep -c '^PASS') 项）" \
   || { bad "四件套契约门禁 ${genfail} 项失败"; echo "$gensk" | grep '^FAIL'; }
 
-# 4. eval 产物（claims/holdout/run-record/RESULTS 四件+关键锚）
+4. eval 产物（claims/holdout/run-record/RESULTS 四件+关键锚）+ **harness 可复核链**（eval2 套件入仓，清 /tmp 后仍可重放）
 for f in claims.md holdout.md run-record.md RESULTS.md; do
   [ -f "eval/$f" ] && ok "eval/$f 在" || bad "eval/$f 缺失"
 done
+[ -f eval/harness/run.sh ] && ok "eval/harness 复核链在" || bad "eval/harness 缺失（结论不可复核）"
 grep -q '任务级' eval/RESULTS.md && grep -q 'McNemar' eval/RESULTS.md && grep -q '反转' eval/RESULTS.md \
   && ok "RESULTS 口径锚齐（任务级/McNemar/反转卡）" || bad "RESULTS 缺口径锚（任务级/McNemar/反转卡）"
 nh=$(grep -cE '^[0-9a-f]{64}' eval/holdout.md)

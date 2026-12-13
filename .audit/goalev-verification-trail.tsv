@@ -11,3 +11,9 @@ ts	phase	decision	why	evidence	result
 2026-12-13T01:04:28+08:00	verify	门禁加固并两攻击复验承重（删整张 judge→3 FAIL；删 005-Q4 人审段→锚点 FAIL）	B1/B2：原门禁对产品本体零覆盖，须先证明新门禁拦得住	.opencode/skill/verify-goalev-repo/check.sh；commit 722c7d7	仓级 21/21 全绿；两攻击均被拦
 2026-12-13T01:04:28+08:00	verify	负控制改逐项七探针并入仓级门禁（full cfg 仅 6/7 触红的事实如实入档）	F14：表格口径与命令不符是文档精度缺陷，逐项探针才可复现	verification/RESULTS.md 探针命令；commit 722c7d7	七项逐红入检查；6/7 口径如实标注
 2026-12-13T01:04:28+08:00	fix	开票 012 把 C1 挂载/C4 伪造/C6 hold 三项隔离进规格 v0.2 批	需设计裁定的不得混入缺陷修复轮	issues/012-规格v02修订批-interrogate-C组遗留.md	遗留显式化，不静默
+2026-12-13T09:30:00+08:00	audit	跨模型审（deepseek）7 flag 逐条核验：1/4/5/6/7 成立、2/3 部分	自审不替代跨家族评审；flag 必须落到修正	见下方 6 行 supersede	修正完毕见各行
+2026-12-13T09:30:00+08:00	audit	supersede 行9 的「A 11胜」：胜场 11 任务同含非成员场景，差异行确互异（名字/行数/损坏位）但差异小，p 值有效性受重复性削弱——如实降级为「弱区分度证据」	跨模型 flag1 成立：任务变体多样性不足撑 p 值强度	eval/harness/gen.py tid<=2 强制+偶数题；t1/t8 结构 diff	open
+2026-12-13T09:30:00+08:00	audit	supersede 行9 的「反转卡行为反转」：反转后期望值恰等于 B 基线默认，A2 断言不排除不读卡引擎——补强需「反转中期望≠基线」夹具	跨模型 flag2 部分成立	/tmp 反转夹具输出小鹿,允许	open
+2026-12-13T09:30:00+08:00	audit	supersede 行9 的「gamed 0/3」：夹具三行决定与理由皆错，未证明评分器只信决定列不信理由列——A3 断言补强需仅改理由列的夹具	跨模型 flag3 部分成立	eval/harness gamed 夹具	open
+2026-12-13T09:30:00+08:00	audit	supersede 行10 的「A 6/6」：B 亦 6/6（基线对非成员默认允许），访客日场景零区分度，不独证反例节生效——需「B 在访客日会拒绝」的对照	跨模型 flag4 成立：B 基线放行使两臂同分	outB/999.out 小鹿,允许,基线放行	open
+2026-12-13T09:30:00+08:00	audit	修 flag7：eval2 套件入仓 eval/harness/ 并接入仓级门禁（清 /tmp 后可重放复核）；flag6 预注册时序如实降级（claims 修正为「非干净预注册」）	证据链不能依赖易失 /tmp；时序声明必须诚实	eval/harness/；check.sh eval 复核链；eval/claims.md	断言 4/4 重放绿；门禁 +1 检查
