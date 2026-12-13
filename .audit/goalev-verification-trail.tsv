@@ -1,0 +1,13 @@
+ts	phase	decision	why	evidence	result
+2026-12-12T01:36:40+08:00	verify	对生命周期状态机建 TLA+ 模型并完整探索（准入/降级/日落/supersede/复活/goal 重评全转移场景）	状态机错一个转移会污染整条进化闭环而测试为零，穷举优于抽查	verification/goalev_lifecycle.tla；commit f8c5ad1	28655 态完整探索；发现 F1（复活无约束破容量）与 F2（失效待议仍路由）
+2026-12-12T01:36:40+08:00	verify	建 broken 孪生负控制并逐不变量探针	未见失败的检查不证明任何东西；七不变量各自单 cfg 触红才有牙齿	verification/goalev_lifecycle_broken.tla；commit f8c5ad1	七不变量逐项全红
+2026-12-12T07:17:26+08:00	verify	修 F1/F2 后复验转绿，并更正一处误诊（筛版本条件是模型编码错，非规格缺口）	诚实计价：v0 报告把编码错当规格缺口主因，复核后必须改口径	verification/RESULTS.md；commits b8aedac+e211438	154258 态全绿；负控制仍红（修复承重）
+2026-12-12T08:53:15+08:00	verify	落仓级控制技能 verify-goalev-repo 并实跑票据负对照（翻票 001 为 open→FAIL→还原）	门禁自身要先被证明能失败	.opencode/skill/verify-goalev-repo/check.sh；commit 89dc4e1	负对照 3 FAIL 还原全绿；13/13
+2026-12-12T22:00:55+08:00	skills	四件套落仓前先写结构门禁红态（0/5）再转绿（21/21）	结构契约（六字段/锚点）先行，产物未落即红	.opencode/skill/gen-skills-check.sh；commit 12bc5a3	红→绿两态收据
+2026-12-12T23:49:47+08:00	eval	跑首效两臂实验（20 任务配对，A 100% vs B 80%）	按 benchmark-checklist 七问出机制级结论	eval/RESULTS.md（已被取代）；commit 8dee82e	INCONCLUSIVE→被对抗评审推翻（见下）
+2026-12-13T00:00:00+08:00	interrogate	两席位对抗压测全交付并逐条复跑验证 17 条发现	自证结论过不了独立席位；发现必须实跑才算	评审活动/goalev_v0_interrogate（OpenViking 记录）；本会话复跑收据	eval v1 判无效：伪复制/关键词匹配/评分无真值源
+2026-12-13T01:02:00+08:00	eval	eval2 重做：参数化 21 互异任务、引擎真消费若-则规则与反例节、评分器独立读 CSV 真值	修 A1-A5：任务互异（md5=21）、反转卡行为反转、gamed 标签 0/3	/tmp/opencode/goal-eval2/{gen,engine,score,run,assertions}.sh；commit 6f7f60d	任务级 A 11胜/0负/9平，McNemar p=0.000977；断言 4/4
+2026-12-13T01:02:00+08:00	eval	访客日场景实测副论断②（反例节可被消费放行非成员）	副论断② 从未被 v1 测过，任务集需有反例门	/tmp/opencode/goal-eval2/tasks/999.csv；eval/run-record.md	A 6/6（含访客放行）
+2026-12-13T01:04:28+08:00	verify	门禁加固并两攻击复验承重（删整张 judge→3 FAIL；删 005-Q4 人审段→锚点 FAIL）	B1/B2：原门禁对产品本体零覆盖，须先证明新门禁拦得住	.opencode/skill/verify-goalev-repo/check.sh；commit 722c7d7	仓级 21/21 全绿；两攻击均被拦
+2026-12-13T01:04:28+08:00	verify	负控制改逐项七探针并入仓级门禁（full cfg 仅 6/7 触红的事实如实入档）	F14：表格口径与命令不符是文档精度缺陷，逐项探针才可复现	verification/RESULTS.md 探针命令；commit 722c7d7	七项逐红入检查；6/7 口径如实标注
+2026-12-13T01:04:28+08:00	fix	开票 012 把 C1 挂载/C4 伪造/C6 hold 三项隔离进规格 v0.2 批	需设计裁定的不得混入缺陷修复轮	issues/012-规格v02修订批-interrogate-C组遗留.md	遗留显式化，不静默
