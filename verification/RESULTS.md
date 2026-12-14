@@ -58,3 +58,25 @@
 - K=3 计为 neg∈0..3；N=30 天计为布尔 idle30。人审、文件系统、staging 不可见（目录层面保证）不在模型内。
 - goal_version 界 1→2（单次变更即足以暴露失效窗口类缺陷）。
 - staging 卡在重评中：keep 重戳、reject/hold 原地不动（staging 不路由，无 NoStaleFormal 责任；再准入时 Admit 会重戳）。
+
+## 发布出口模型（goalev_publish，2026-12-14，v0.5 014 快照语义）
+
+主模型：8029 states generated，3054 distinct，0 left，深度 12，秒级，四不变量全绿：
+
+| 不变量 | 白话 |
+|---|---|
+| PublishOnlyFromFormal | 发布集元素必经 judge 准入（未过门卡不得借发布外泄） |
+| EverPubOnlyFromAdmitted | 曾发布全集同样只含准入卡（历史方向同锁） |
+| PublishNoSourceChange | 发布步源仓 status 未被改写（发布只读源仓，P2） |
+| TypeOK | 状态类型 |
+
+负控制（goalev_publish_broken）：破坏 2（PublishW 发布同时降级源卡）→ PublishNoSourceChange 1968 处红 ✓。检查器有牙齿。
+
+**如实声明（状态级可判性边界）**：
+- 破坏 1（发布混入 demoted）状态级不可判——demoted 卡曾是准入卡（admitted 不减），「发布时刻 formal」是 action 级性质，需 history 变量才能状态级化；主模型由 Publish 动作定义（快照={status=formal}）保证。
+- 破坏 3（降级回撤已发布）状态级与「合法重发布覆盖」同形不可分——`published'={formal 全集}` 快照重置与 Demote 回撤都表现为 published 缩减；P3 由动作定义（Demote/Sunset 等保持 published'=published）保证，重发布覆盖是 014-Q3 明文合法。
+- 主模型 Publish 动作是 P2/P3 的唯一写手（`published'` 仅出现在 Publish），action 级单一写手 + 状态级不变量组构成完整防线。
+
+**过程教训（建模自更正两处）**：
+1. pubN ∈ Nat 无界 → 27M 态不收敛（实测 killed）；界 0..3 后 3054 态秒级。上界抽象声明入档。
+2. PublishedNeverRetracts（everPub ⊆ published）初版在**主模型**也红——重发布覆盖旧发布是 014-Q3 合法语义词；不变量语义过强，改用「发布集 ⊆ 准入集」+「发布步源仓不变」两不变量组正确收口。防线（时序性质）建在状态层 vs 动作层的教训与生命周期 F2 同族。
