@@ -4,7 +4,7 @@
 # 用法：bash run30.sh prep|score
 set -u
 HARNESS="$(cd "$(dirname "$0")" && pwd)"
-R=${GOALEV_EVAL_DIR:-/tmp/opencode/goal-live}
+R=${GOALEV_EVAL_DIR:-/home/yanchengyu/workspace/goal/eval/harness/live30}
 ARMS="A Aprime B"
 case "${1:-}" in
 prep)

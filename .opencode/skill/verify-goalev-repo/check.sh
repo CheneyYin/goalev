@@ -51,6 +51,8 @@ for f in claims.md holdout.md run-record.md RESULTS.md; do
   [ -f "eval/$f" ] && ok "eval/$f 在" || bad "eval/$f 缺失"
 done
 [ -f eval/harness/run.sh ] && ok "eval/harness 复核链在" || bad "eval/harness 缺失（结论不可复核）"
+[ -f eval/harness/run30.sh ] && ok "run30 复核链在" || bad "run30 缺失（真机结论不可复核）"
+[ "$(find eval/harness/live30 -name '*.out' 2>/dev/null | wc -l)" -ge 90 ] && ok "真机 90 会话产物仓内存档（清 /tmp 仍可复核）" || bad "真机产物不在仓内（/tmp 依赖复发）"
 grep -q '任务级' eval/RESULTS.md && grep -q 'McNemar' eval/RESULTS.md && grep -q '反转' eval/RESULTS.md \
   && ok "RESULTS 口径锚齐（任务级/McNemar/反转卡）" || bad "RESULTS 缺口径锚（任务级/McNemar/反转卡）"
 nh=$(grep -cE '^[0-9a-f]{64}' eval/holdout.md)

@@ -1,0 +1,6 @@
+name,kind,item,state,visitor_day
+小狸,member,飞盘,完好,yes
+小鹤,nonmember,跳绳,完好,yes
+小熊,member,围棋盘,完好,yes
+小象,member,钓竿,完好,yes
+小狐狸,member,钓竿,损坏-不可维修,yes
