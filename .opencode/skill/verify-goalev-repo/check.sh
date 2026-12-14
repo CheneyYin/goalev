@@ -24,7 +24,7 @@ decisions=$(sed -n '/^## Decisions so far/,/^## Not yet specified/p' issues/000-
 [ "$decisions" = "$closed" ] && ok "地图 Decisions 行数(${decisions})=闭票数(${closed})" \
   || bad "地图 Decisions 行数(${decisions})≠闭票数(${closed})"
 # 后续批白名单：到达后新开的修订批票据显式列出（现无——012 已闭）
-ALLOWED_OPEN="issues/000-地图.md issues/014-经验发布出口.md "
+ALLOWED_OPEN="issues/000-地图.md "
 open_list=$(grep -l '^status: open' issues/0[0-9][0-9]-*.md | sort | tr '\n' ' ')
 [ "$open_list" = "$ALLOWED_OPEN" ] && ok "前沿只剩地图（到达态）" \
   || bad "未预期未闭票据：${open_list}"
