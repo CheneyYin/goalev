@@ -8,12 +8,12 @@ python3 gen.py "$R/tasks" >/dev/null
 # Arm A：真引擎消费经验卡（规则+反例节）
 for f in "$R"/tasks/[0-9]*.csv; do
   id=$(basename "$f" .csv)
-  python3 engine.py "$f" "$R/outA/$id.out" "$(dirname "$0")/card.md"
+  python3 engine.py "$f" "$R/outA/$id.out" "/home/yanchengyu/workspace/goal/eval/harness/card.md"
 done
 # Arm A 反转夹具：同引擎消费反转卡（A2 断言对象）
 for f in "$R"/tasks/1.csv "$R"/tasks/2.csv; do
   id=$(basename "$f" .csv)
-  python3 engine.py "$f" "$R/inv-out/$id.out" "$(dirname "$0")/inv-card.md"
+  python3 engine.py "$f" "$R/inv-out/$id.out" "/home/yanchengyu/workspace/goal/eval/harness/inv-card.md"
 done
 # Arm B：基线策略
 for f in "$R"/tasks/[0-9]*.csv; do
