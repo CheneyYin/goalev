@@ -3,7 +3,7 @@ id: "012"
 title: "规格 v0.2 修订批（interrogate C 组遗留三项）"
 type: grilling
 status: open
-assignee: ""
+assignee: "yanchengyu"
 blocked-by: []
 labels: ["wayfinder:grilling"]
 ---
