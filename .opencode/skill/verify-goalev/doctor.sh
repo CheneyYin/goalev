@@ -33,7 +33,9 @@ for s in goalev-apply goalev-extract goalev-feedback goalev-judge; do
   f="$TARGET/.agents/skills/$s/SKILL.md"
   if [ -f "$f" ]; then
     ok "$s 安装在场"
-    grep -q '^name:' "$f" && grep -q '^description:' "$f" && ok "$s frontmatter 齐（内容级）" || bad "$s frontmatter 缺"
+    # frontmatter 段化判定（F2 修复：name/description 只认首 --- 对之间，防正文提及绕过）
+    fm=$(awk '/^---$/{n++;next} n==1' "$f")
+    echo "$fm" | grep -q '^name:' && echo "$fm" | grep -q '^description:' && ok "$s frontmatter 齐（内容级，段化）" || bad "$s frontmatter 缺（段内）"
     grep -q '^## ' "$f" && ok "$s 正文节在（内容级）" || bad "$s 正文空壳（内容级）"
   else
     bad "$s 未安装"
@@ -65,8 +67,14 @@ const lock=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
 const goalev="/home/yanchengyu/workspace/goal";
 const commit=Object.values(lock.skills)[0].commit;
 for(const [name,entry] of Object.entries(lock.skills)){
-  const content=execSync("git show "+commit+":"+entry.skillPath,{cwd:goalev,maxBuffer:1e8});
-  const h=createHash("sha256");h.update("SKILL.md");h.update(content);
+  // F1 修复：源侧按安装面全文件口径——git ls-tree -r 递归取 skillPath 目录下全部文件
+  const dir=entry.skillPath.replace(/\/[^\/]*$/,"");
+  const out=execSync("git ls-tree -r --name-only "+commit+" -- "+dir,{cwd:goalev,maxBuffer:1e8}).toString().trim().split("\n");
+  const h=createHash("sha256");
+  for(const fp of out){
+    const content=execSync("git show "+commit+":"+fp,{cwd:goalev,maxBuffer:1e8});
+    h.update(fp.replace(dir+"/",""));h.update(content);
+  }
   console.log("HASH "+name+" "+h.digest("hex"));
 }
 ' "$TARGET/skills-lock.json" > /tmp/opencode/src-hashes.txt
@@ -76,9 +84,13 @@ else
   bad "技能内容被改写（磁盘≠源树哈希）"; diff /tmp/opencode/disk-hashes.txt /tmp/opencode/src-hashes.txt | head -4
 fi
 
-# 4. goalev 本体仓门禁
-out=$(bash "$GOALEV/.opencode/skill/verify-goalev-repo/check.sh" 2>&1 | tail -1)
-echo "$out" | grep -q 'FAIL 0' && ok "goalev 本体仓门禁全绿" || bad "本体门禁：$out"
+# 4. goalev 本体仓门禁（防递归：本体门禁内已含 doctor 实跑锚，此处设 GUARD 跳过嵌套）
+if [ -z "${VERIFY_DOCTOR_NESTED:-}" ]; then
+  out=$(VERIFY_DOCTOR_NESTED=1 bash "$GOALEV/.opencode/skill/verify-goalev-repo/check.sh" 2>&1 | tail -1)
+  echo "$out" | grep -q 'FAIL 0' && ok "goalev 本体仓门禁全绿" || bad "本体门禁：$out"
+else
+  ok "本体门禁（嵌套跳过防递归）"
+fi
 
 echo "----"; echo "PASS ${pass} / FAIL ${fail}"
 [ "$fail" = 0 ]

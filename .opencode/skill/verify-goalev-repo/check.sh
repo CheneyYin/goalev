@@ -91,7 +91,21 @@ done
 for f in setup extract judge apply feedback; do
   test -f .opencode/skill/verify-goalev/features/$f.md && ok "verify-goalev 特性地 $f 在" || bad "特性地 $f 缺失"
 done
-grep -q 'frontmatter\|内容级' .opencode/skill/verify-goalev/doctor.sh && ok "doctor 含内容级断言" || bad "doctor 退化为在场断言"
+# F3 修复：门禁锚 doctor 实跑输出（非词根在场）——doctor 在破坏实例上必须红、在真实例上必须绿
+# F3 修复（防递归）：门禁锚 doctor 实跑输出。doctor 内嵌本体门禁时设 GUARD 跳过，此处直接调 doctor 但本体门禁段以 GUARD 短路——所以此处 doctor 实跑不嵌套 check。
+dout=$(VERIFY_DOCTOR_NESTED=1 GOALEV_TARGET=/home/yanchengyu/workspace/grape-demo bash .opencode/skill/verify-goalev/doctor.sh 2>&1 | tail -1)
+echo "$dout" | grep -q 'FAIL 0' && ok "doctor 实跑真实例绿（$dout）" || bad "doctor 实跑真实例红：$dout"
+# 破坏实例负控制：克隆目标仓目录（轻量：仅必要面）→ 篡改一张技能 → doctor 必须红
+D=/tmp/opencode/checksh-negctl; rm -rf $D; mkdir -p $D/.agents/skills $D/goals/grape-ask
+cp /home/yanchengyu/workspace/grape-demo/goals/grape-ask/goal.md $D/goals/grape-ask/
+cp /home/yanchengyu/workspace/grape-demo/skills-lock.json $D/
+for s in goalev-apply goalev-extract goalev-feedback goalev-judge; do
+  mkdir -p $D/.agents/skills/$s; cp /home/yanchengyu/workspace/grape-demo/.agents/skills/$s/SKILL.md $D/.agents/skills/$s/
+done
+printf '\nHACKED\n' >> $D/.agents/skills/goalev-apply/SKILL.md
+dout2=$(VERIFY_DOCTOR_NESTED=1 GOALEV_TARGET=$D bash .opencode/skill/verify-goalev/doctor.sh 2>&1 | tail -1)
+echo "$dout2" | grep -q 'FAIL' && [ "$(echo "$dout2" | grep -oE 'FAIL [0-9]+')" != 'FAIL 0' ] && ok "doctor 实跑破坏实例红（负控制有牙齿）" || bad "doctor 对破坏实例未红：$dout2"
+rm -rf $D
 sync=$(grep -oE '同步提交：[0-9a-f]+' .opencode/skill/verify-goalev-lifecycle/SKILL.md | head -1)
 sync=${sync#*：}
 if [ -n "$sync" ] && git rev-parse --verify --quiet "${sync}^{commit}" >/dev/null; then
