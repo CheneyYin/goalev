@@ -18,4 +18,5 @@ B 行级 138/138（30/30）
 
 臂构造：A=读正确卡 card30.md；A'=读反转卡 invcard30.md（非成员允许+访客日拒绝）；B=无卡。三臂任务文本、模型、提示结构全同，唯一差异=卡内容（A vs A'）/卡有无（A vs B）。
 判定形状：每任务行级正确数（score30.py 独立真值，只读 CSV）→任务级胜者。
-90 会话输出已逐个落盘（/tmp/opencode/goal-live/out{A,Aprime,B}/*.out）。
+90 会话输出已逐个落盘并归档仓内（eval/harness/live30/，三臂哈希清单 eval/live30-hashes.txt，篡改检测 eval/harness/live30-verify.sh）。
+产物完整性锚：outA e91b822…、outAprime 82c14db…、outB e91b822…（与 outA 同——B 与 A 同为 138/138 全对，逐行决定全同故哈希同）。

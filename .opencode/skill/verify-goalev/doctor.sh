@@ -34,8 +34,14 @@ for s in goalev-apply goalev-extract goalev-feedback goalev-judge; do
   if [ -f "$f" ]; then
     ok "$s 安装在场"
     # frontmatter 段化判定（F2 修复：name/description 只认首 --- 对之间，防正文提及绕过）
-    fm=$(awk '/^---$/{n++;next} n==1' "$f")
-    echo "$fm" | grep -q '^name:' && echo "$fm" | grep -q '^description:' && ok "$s frontmatter 齐（内容级，段化）" || bad "$s frontmatter 缺（段内）"
+    # H4 修复：先验闭合界（首尾 --- 配对），无闭合=畸形=fail-closed
+    nbar=$(grep -c '^---$' "$f")
+    if [ "$nbar" -lt 2 ]; then
+      bad "$s frontmatter 无闭合界（畸形卡）"
+    else
+      fm=$(awk '/^---$/{n++;next} n==1' "$f")
+      echo "$fm" | grep -q '^name:' && echo "$fm" | grep -q '^description:' && ok "$s frontmatter 齐（内容级，段化+闭合验）" || bad "$s frontmatter 缺（段内）"
+    fi
     grep -q '^## ' "$f" && ok "$s 正文节在（内容级）" || bad "$s 正文空壳（内容级）"
   else
     bad "$s 未安装"
@@ -59,7 +65,7 @@ for(const [name,entry] of Object.entries(lock.skills)){
     ? fh(path.join(target,".agents/skills",name)) : "";
   console.log("HASH " + name + " " + disk);
 }
-' "$TARGET/skills-lock.json" "$TARGET" > /tmp/opencode/disk-hashes.txt
+' "$TARGET/skills-lock.json" "$TARGET" > /tmp/opencode/disk-hashes.$$
 # 源树复算（按 lock.commit 经 git show 取 skillPath 单文件，磁盘侧同口径；相对路径名按安装面=SKILL.md）
 node -e '
 const {createHash}=require("crypto");const fs=require("fs");const {execSync}=require("child_process");
@@ -77,14 +83,17 @@ for(const [name,entry] of Object.entries(lock.skills)){
   }
   console.log("HASH "+name+" "+h.digest("hex"));
 }
-' "$TARGET/skills-lock.json" > /tmp/opencode/src-hashes.txt
-if diff -q /tmp/opencode/disk-hashes.txt /tmp/opencode/src-hashes.txt >/dev/null 2>&1; then
+' "$TARGET/skills-lock.json" > /tmp/opencode/src-hashes.$$
+if diff -q /tmp/opencode/disk-hashes.$$ /tmp/opencode/src-hashes.$$ >/dev/null 2>&1; then
   ok "四技能磁盘哈希=源树哈希（内容级，抗改写）"
 else
-  bad "技能内容被改写（磁盘≠源树哈希）"; diff /tmp/opencode/disk-hashes.txt /tmp/opencode/src-hashes.txt | head -4
+  bad "技能内容被改写（磁盘≠源树哈希）"; diff /tmp/opencode/disk-hashes.$$ /tmp/opencode/src-hashes.$$ | head -4
 fi
+rm -f /tmp/opencode/disk-hashes.$$ /tmp/opencode/src-hashes.$$   # H3 修复：私有中继+用后即删
 
-# 4. goalev 本体仓门禁（防递归：本体门禁内已含 doctor 实跑锚，此处设 GUARD 跳过嵌套）
+# 4. goalev 本体仓门禁（防递归：doctor 内嵌套时跳过；check.sh 侧调 doctor 恒带 GUARD）
+# H1/H3 修复：GUARD 语义=设了（任意值）即跳过本段；doctor 独立运行时未设→真跑。
+# 外泄面如实声明：外部预置该变量可静默跳过本段——独立跑 doctor 时的信任前提是环境未被预置。
 if [ -z "${VERIFY_DOCTOR_NESTED:-}" ]; then
   out=$(VERIFY_DOCTOR_NESTED=1 bash "$GOALEV/.opencode/skill/verify-goalev-repo/check.sh" 2>&1 | tail -1)
   echo "$out" | grep -q 'FAIL 0' && ok "goalev 本体仓门禁全绿" || bad "本体门禁：$out"
