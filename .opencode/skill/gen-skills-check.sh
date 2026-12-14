@@ -24,9 +24,9 @@ for s in $EXPECT5; do
   # 契约锚点组：规格 §3 关键语义块（强锚点，整段删除即红）
   case "$s" in
     goalev-extract) need='收尾 查重 近撞 待议 留痕 goal_version 反例 goalev-setup';;
-    goalev-apply)    need='封顶 20 反例 命中 formal 只读 挂载 双验 admission';;
-    goalev-judge)    need='独立 subagent 严格盲评 三件 三态 高影响卡人审 holdout 配对 门禁四件 批量重评 复活即重准入 全程不删除 admission.log 物证 reason';;
-    goalev-feedback) need='账本 时间戳 K=3 30 天 降级 日落 重准入 reason';;
+    goalev-apply)    need='索引 封顶 100 反例 命中 formal 只读 双验 admission 两跳';;
+    goalev-judge)    need='独立 subagent 严格盲评 三件 三态 高影响卡人审 holdout 配对 门禁四件 批量重评 复活即重准入 全程不删除 admission.log 物证 reason 索引行';;
+    goalev-feedback) need='账本 时间戳 K=3 30 天 降级 日落 重准入 reason 索引行 同步';;
     goalev-setup)    need='grilling 判据卡 五字段 goal_version 人审 脚手架 goal.md';;
   esac
   miss=0

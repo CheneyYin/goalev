@@ -47,4 +47,4 @@ bash /home/yanchengyu/workspace/goal/.opencode/skill/verify-goalev/doctor.sh
 
 ## Features 地图
 
-见 `features/README.md` 索引：setup（创建判据层）、extract（候选与查重）、judge（盲评与台账）、apply（双验载入）、feedback（账本与日落）。每文件含四节：Sub-features / How to get to it (user POV) / Driving it with SKILL.md 指令面 / Gotchas。
+见 `features/README.md` 索引：setup（创建判据层）、extract（候选与查重）、judge（盲评与台账+索引行）、apply（索引卡两跳+双验载入，v0.4 形态）、feedback（账本与日落+行同步）。每文件含四节：Sub-features / How to get to it (user POV) / Driving it with SKILL.md 指令面 / Gotchas。

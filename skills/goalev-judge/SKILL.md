@@ -10,7 +10,7 @@ description: goalev 独立评判。为候选经验卡派全新只读子会话盲
 1. 载体为独立 subagent 只读会话，全新上下文即天然盲评（005-Q1）。本技能编排派发与结论落账。
 2. 严格盲评输入三件（005-Q3）：判据卡、候选经验卡、目标仓 goal.md。不见提取者身份、原始会话、时间线。证据按可核验引用只读核验，不听提取者转述。
 3. 结论三态（005-Q3）：
-   - 准入。逐条判据对照通过。低影响卡直入 formal（008-Q2），goal_version 刷当前版本。**准入写回由本 judge 会话执行（v0.2）**：写 status=formal 与重戳，并追加 `experiences/.feedback/admission.log` 一行（卡名、判据版本、结论、证据引用）——提取者会话不得代写。
+   - 准入。逐条判据对照通过。低影响卡直入 formal（008-Q2），goal_version 刷当前版本。**准入写回由本 judge 会话执行（v0.2）**：写 status=formal 与重戳，并追加 `experiences/.feedback/admission.log` 一行（卡名、判据版本、结论、证据引用）——提取者会话不得代写。**索引行同写（v0.4，013-Q3）**：准入同时在该 agent 索引卡 `experiences/formal/<agent>/index.md` 表内追加一行（卡名+一句话触发语义），三动作同会话。
    - 驳回。给出判据不满足的具体条目。降级写 `metadata.reason: reject`（v0.2）。
    - 待议。证据不足，退回补证。没把握不等于不行。降级场景写 `metadata.reason: hold`（v0.2）。
    证据核验口径（v0.2）：核物证不核人证——commit 引用只读 diff 内容，不读 author 与时间字段。
