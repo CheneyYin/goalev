@@ -5,8 +5,8 @@
 # 与磁盘安装内容天然不等（上游 issue #806 同结论）——内容级比对走「磁盘复算哈希 vs
 # goalev 仓源树同 commit 复算哈希」（磁盘 侧算法已实测稳定可复算），lock 只用作来源登记面。
 set -u
-GOALEV=/home/yanchengyu/workspace/goal
-TARGET=${GOALEV_TARGET:-/home/yanchengyu/workspace/grape-demo}
+GOALEV="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../.." && pwd)"   # J1：相对本技能定位本体仓
+TARGET=${GOALEV_TARGET:-/home/yanchengyu/workspace/grape-demo}   # 首例目标仓在仓外（如实现状：公开仓自查不含 grape-demo，见 SKILL.md 声明）
 pass=0; fail=0
 ok(){ echo "PASS: $1"; pass=$((pass+1)); }
 bad(){ echo "FAIL: $1"; fail=$((fail+1)); }

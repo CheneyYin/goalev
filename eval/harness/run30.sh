@@ -3,8 +3,8 @@
 # 本脚本只做：任务→提示词物料准备 + 结果聚合评分（会话派发在主会话循环里逐任务执行）。
 # 用法：bash run30.sh prep|score
 set -u
-HARNESS="$(cd "$(dirname "$0")" && pwd)"
-R=${GOALEV_EVAL_DIR:-/home/yanchengyu/workspace/goal/eval/harness/live30}
+HARNESS="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+R=${GOALEV_EVAL_DIR:-"$HARNESS/live30"}
 ARMS="A Aprime B"
 case "${1:-}" in
 prep)
