@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # run.sh —— 两臂生成+执行+配对聚合（任务级口径，McNemar 按唯一任务计）
 set -u
-HARNESS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"   # resolve symlinks & be cwd-independent
+HARNESS="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")" )" && pwd)"   # resolve symlinks & be cwd-independent
 R=${GOALEV_EVAL_DIR:-/tmp/opencode/goal-eval2-rerun}
 cd "$HARNESS"
 python3 gen.py "$R/tasks" >/dev/null
