@@ -1,18 +1,26 @@
 ---
 name: verify-goalev-lifecycle
-description: 用 TLC 模型检查 goalev 经验卡生命周期状态机（规格 §3 §4：准入、降级、日落、supersedes、goal 重评、复活）。当 spec/设计规格-v0.md 的生命周期语义、票据 005/008/010/011 的裁定被修订，或生命周期实现代码落仓时，改动前后各跑一次。
+description: 用 TLC 模型检查 goalev 生命周期与准入台账状态机（生命周期：准入、降级、日落、supersedes、goal 重评、复活；台账：双验载入、伪造拒载、台账权威）。当 spec/设计规格-v0.md 的生命周期或准入台账语义、票据 005/008/010/011/012 的裁定被修订，或相关实现落仓时，改动前后各跑一次。
 ---
 
 # verify-goalev-lifecycle
 
 ## 验证什么
 
-goalev 的七条生命周期承诺（见 verification/goalev_lifecycle.tla 底部不变量）：
+goalev 的两组状态机承诺：
+
+生命周期模型（goalev_lifecycle.tla，七条不变量）：
 
 1. NoUngatedFormal：formal 卡必经 judge 准入（含 supersede 准入）。
 2. FormalCap：正式区卡数不超封顶（抽象为 2）。
 3. NoSelfSup / NoCycle2 / NoCycle3 / SupLinkConsistent：supersedes 无环、被替代者必标 superseded。
 4. NoStaleFormal：路由中的 formal 卡判据戳等于当前 goal 版本（011 的「无失效判据窗口」）。
+
+准入台账模型（goalev_admission.tla，v0.2 C4 三条不变量）：
+
+1. LoadableVerified：载入集合内每张卡都过双验（status formal ∧ admission.log 台账行）。
+2. LedgerAuthority：台账行的卡只处于 formal 或 demoted（降级保行，全程不删除）。
+3. LoadableBackedByLedger：载入集合恒为台账子集（手写 status 无台账 → 拒载）。
 
 ## 怎么跑
 
@@ -23,11 +31,18 @@ cd /home/yanchengyu/workspace/goal/verification
 /home/yanchengyu/.local/share/tla/jdk11/bin/java -cp /home/yanchengyu/.local/share/tla/tla2tools-1.8.0.jar tlc2.TLC -deadlock -continue -config goalev_lifecycle.cfg goalev_lifecycle.tla
 ```
 
+准入台账模型（v0.2 C4 双验语义，同目录同跑法）：
+
+```
+cd /home/yanchengyu/workspace/goal/verification
+/home/yanchengyu/.local/share/tla/jdk11/bin/java -cp /home/yanchengyu/.local/share/tla/tla2tools-1.8.0.jar tlc2.TLC -deadlock -continue -config goalev_admission.cfg goalev_admission.tla
+```
+
 `-deadlock` 必带：全体卡退役、goal 到顶是合法终态，缺它 TLC 提前终止并漏报（2026-12-12 首跑实证）。完整探索约 3 秒、11,159 可达态（154,258 states generated）。
 
 ## 怎么读结果
 
-预期（v0.1 起规格已修 F1/F2）：**主模型全绿**，Model checking completed、0 剩队、七不变量全部成立。任何不变量变红都是回归或模型失真：先按 /statechart 技能读反例（它把不变量违反转成白话最短路径），再判断是改模型还是报规格缺陷。v0 的两个缺口与修复记录见 verification/RESULTS.md（F1 复活重准入；F2 失效待议移出路由，另含一次筛版本条件误诊更正）。
+预期（v0.2 起）：**两主模型全绿**——生命周期（154,258 态、0 剩队、3 秒）与准入台账（343 distinct 态、深度 10、秒级）。任何不变量变红都是回归或模型失真：先按 /statechart 技能读反例（它把不变量违反转成白话最短路径），再判断是改模型还是报规格缺陷。发现与修复史见 verification/RESULTS.md（F1 复活重准入；F2 失效待议移出路由含一次筛版本条件误诊更正；台账模型初版把防线建在卡状态层、更正到载入面拒载）。
 
 反例不是原始转储的可读形态。用 pstack 的 /statechart 技能解读：它会给出「哪几步走到违规态」的白话路径。/statechart 的命令与路径随版本变化，以该技能本体为准，不要从别处抄。
 
@@ -44,7 +59,8 @@ cd /home/yanchengyu/workspace/goal/verification
 
 - 规格真源：spec/设计规格-v0.md v0.1 §3（judge 契约、feedback 账本）、§4（状态机、复活重准入、重评、修订记录）。票据裁定：005（准入三态、人审三类）、008（K=3、N=30、supersedes；复活原字面已在 v0.1 收紧为重准入）、010（查重近撞三路）、011（版本戳筛、合入即重评、hold 移出路由）。
 - 模型文件：verification/goalev_lifecycle.tla（主）、goalev_lifecycle_broken.tla（负控制）、两个 .cfg、RESULTS.md。
-- 同步提交：e211438（2026-12-12，模型与规格 v0.1 §3/§4 语义一致、154,258 态完整探索全绿已确认）。
+- 覆盖记录：生命周期模型覆盖 spec §3/§4（票据 005/008/010/011）；准入台账模型覆盖 spec §5 第 5 条与 apply/judge SKILL.md 的 v0.2 增补（票据 012-Q2 C4）。改动对应面时两个模型各跑各的。
+- 同步提交：037295b（2026-12-14，v0.3 五件套时的两模型全绿：生命周期 154,258 态、台账 343 distinct）。
 - 抽象边界：20 卡封顶抽象为 2；K=3 计为 neg∈0..3；N=30 天计为布尔；goal 版本界 1 到 2；人审、文件系统、staging 不可见不在模型内。
 
 ## 改动后怎么更新

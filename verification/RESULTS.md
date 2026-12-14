@@ -15,6 +15,22 @@
 
 **F2 失效判据窗口（含一次误诊更正，已修）。** v0 报告归因「hold 分支保持路由」。修复复核发现主因是**模型筛版本条件错编码**：`stamp < goalVersion` 比的是 bump 前旧版本，与所有卡戳恒等，永久筛空，重评整体空转——这是模型错误，规格原文「低于新版本」本是对的。规格侧 hold 分支的路由处置确也未定义。两处都修：筛条件改为比新版本（`goalVersion + 1`）；spec §4 hold 分支 demote 移出路由、裁定 keep 后走复活重准入。反例路径保留作回归证据（v0 踪：Admit(c1) 戳 1 → Bump → c1 仍 formal 带旧戳）。
 
+## 准入台账模型（goalev_admission，2026-12-14，v0.2 C4 语义）
+
+主模型：1297 states generated，343 distinct，0 left，深度 10，秒级，全绿。
+
+| 不变量 | 白话 | 负控制破坏 |
+|---|---|---|
+| LoadableVerified | 载入集合内每张卡都过了双验（status formal 且台账行） | 载入集合去掉台账合取（naive 载入）→ 首反例红 |
+| LedgerAuthority | 台账行的卡只处于 formal 或 demoted（全程不删除） | 台账越权写 absent 卡 → 488 处红 |
+| LoadableBackedByLedger | 载入集合恒为台账子集（拒载伪造的直接表达） | 同 naive 载入靶红 |
+
+建模决定（一次真实更正）：初版把不变量写成「凡 formal 必在台账」按卡状态断言——恒红，因为攻击动作（ForgeStatus 手写 status）在 TLA+ 里是合法可达态。**防线不在卡状态、在载入面拒载**，不变量改到消费侧（Loadable/VerifiedLoad/Demote 前置）后全绿。这条与 interrogate F2 的误诊同族：防线建在它真实所在的那一层。
+
+负控制（goalev_admission_broken）：两处破坏各自命中各自不变量（judge 漏写台账 → LedgerAuthority 488 红；naive 载入 → LoadableBackedByLedger 红），检查器有牙齿且靶点分离。
+
+抽象声明：Card 3 张；stamp 简化为界内 +1；人审环节不在模型内（judge 准入含高影响人审前置被抽象为单一 JudgeAdmit 动作）；`.feedback/admission.log` 的追加式文本抽象为 admitted 集合。
+
 ## 逐不变量探针（v0.1 主模型 vs 负控制）
 
 负控制口径（interrogate F14 修正）：full cfg 一趟复跑触红 6/7（TLC 首反例终止顺序使 SupLinkConsistent 不先触）；**逐项探针=每不变量单独 cfg、首反例即停、秒级**，七项全红。下表数据来自逐项 cfg（命令：`printf 'SPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT <名>\n' > p.cfg; TLC -deadlock -config p.cfg goalev_lifecycle_broken.tla`）：

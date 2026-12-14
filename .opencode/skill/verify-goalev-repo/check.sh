@@ -73,6 +73,12 @@ for inv in NoUngatedFormal FormalCap NoSelfSup NoCycle2 NoCycle3 SupLinkConsiste
   [ "$r" -ge 1 ] && invred=$((invred+1)) || bad "负控制 $inv 未红（探针失效）"
 done
 [ "$invred" = "$invtot" ] && ok "负控制七不变量逐项全红（检查器有牙齿）"
+# 台账负控制（v0.2）：两靶各自红
+ainv=0
+printf 'SPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT LoadableVerified\nINVARIANT LedgerAuthority\nINVARIANT LoadableBackedByLedger\n' > /tmp/opencode/probe2.cfg
+r2=$("$JDK" -cp "$JAR" tlc2.TLC -deadlock -continue -config /tmp/opencode/probe2.cfg goalev_admission_broken.tla 2>&1)
+echo "$r2" | grep -q 'Invariant LedgerAuthority is violated' && ainv=$((ainv+1)) || bad "台账负控制 LedgerAuthority 未红"
+[ "$ainv" = 1 ] && ok "台账负控制红（双验靶有牙齿）"
 cd "$REPO"
 
 # 7. 技能锚定
