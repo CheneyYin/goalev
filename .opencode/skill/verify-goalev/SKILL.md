@@ -7,9 +7,10 @@ description: 驱动 goalev 五件套的真实目标仓实例（以 grape-demo �
 
 ## 面与运行事实（调研实测）
 
-- goalev 本体是五张纯文档 SKILL.md，无进程无服务：**「启动」= 目标仓实例在场**。首例目标仓=`/home/yanchengyu/workspace/grape-demo`（goal.md goal_version 2 + 五条判据卡 C1–C5）。
-- skills 经 `.agents/skills/` 安装（grape-demo 实测四张 v7420c04 版 + skills-lock.json 哈希锁），安装面独立于 goalev 仓（007 裁定）。
+- goalev 本体是五张纯文档 SKILL.md（v0.3），无进程无服务：**「启动」= 目标仓实例在场**。首例目标仓=`/home/yanchengyu/workspace/grape-demo`（goal.md goal_version 2+判据卡 6 行 + 四张已装 @7420c04，v0.3 setup 未装为如实现状）。
+- skills 经 `.agents/skills/` 安装（grape-demo 实测四张 + skills-lock.json），安装面独立于 goalev 仓（007 裁定）。
 - 无端口、无 env。两实例可并存（目录隔离），唯一全局共享是 OpenCode 会话派发。
+- **驱动形态如实声明**：旅程=按 SKILL.md 指令在目标仓执行动作并断言产物。断言执行者可以是 bash 复算（如 apply 双验条件）——这证明的是机制/产物层；「真 LLM agent 读卡行为改变」是另一层，由 eval30（90 真会话）承担，本技能不重复声称。
 
 ## Doctor（先跑，只读）
 
@@ -17,7 +18,7 @@ description: 驱动 goalev 五件套的真实目标仓实例（以 grape-demo �
 bash /home/yanchengyu/workspace/goal/.opencode/skill/verify-goalev/doctor.sh
 ```
 
-断言：目标仓 goal.md 在且含 goal_version、五件套安装齐且与 skills-lock 哈希一致、goalev 仓门禁绿（verify-goalev-repo 22+ 项）。任何一项红即不值得驱动，先修实例。
+断言：目标仓 goal.md 在且含 goal_version、判据卡行数≥1 且五字段表头在（内容级）、技能 frontmatter/正文非空壳、磁盘复算哈希=源树哈希（内容级抗改写）、goalev 仓门禁绿。任何一项红即不值得驱动，先修实例。
 
 ## Drive（黑盒旅程，逐件套真实驱动）
 
@@ -31,13 +32,13 @@ bash /home/yanchengyu/workspace/goal/.opencode/skill/verify-goalev/doctor.sh
 
 ## Evidence
 
-- 每旅程产物落 `/tmp/opencode/goalev-verify/<旅程名>/`（卡文件、账本行、admission.log、会话输出）。
+- 每旅程产物落 `/tmp/opencode/goalev-verify/<旅程名>/`（卡文件、账本行、admission.log、判定命令与原始输出——**不用会话自报 verdict 单行**）。
 - 证明标准：真实用户路径（SKILL.md 指令面），非内部 setter；动作与结果状态都留（staging 卡文件 + 账本留痕行）；伪造攻击旅程必须先证「防线真的拦」。
 - 断言脚本统一由 `/home/yanchengyu/workspace/goal/.opencode/skill/verify-goalev/doctor.sh` 及各旅程内联命令给出，退出码可判。
 
 ## Cleanup
 
-- 目标仓是真实实例：**旅程动过的 staging/admission/账本行在旅程结束后删除或回滚**（git 干净面恢复），不污染实例——grape-demo 的 goal.md 与判据卡从不动。
+- 目标仓非 git 仓（首例实测）：清理=**find 删除旅程产物目录**（experiences/、.feedback/ 旅程新建部分），逐文件核对删除清单而非依赖 git 恢复；goal.md 与判据卡从不动。
 - 证据目录 /tmp 保留不删（跨 cleanup 存活即证 cleanup 不吃证据）。
 
 ## Helpers

@@ -14,8 +14,8 @@
 
 ```bash
 ls experiences/staging/<agent>/<域>-<规则>/SKILL.md  # 卡落盘
-grep 'goal_version' experiences/staging/<agent>/<域>-<规则>/SKILL.md  # 戳=当前版本
-grep -c '查重' experiences/.feedback/ledger.md 2>/dev/null  # 留痕行（若发生近撞）
+head -5 experiences/staging/<agent>/<域>-<规则>/SKILL.md | grep -E 'goal_version'  # 戳=当前版本（frontmatter 范围）
+grep -E '撞|查重|近撞' experiences/.feedback/ledger.md 2>/dev/null  # 留痕行词根（A4：不绑单一措辞）
 ```
 
 ## Gotchas

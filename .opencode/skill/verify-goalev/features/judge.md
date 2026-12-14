@@ -14,7 +14,7 @@
 
 ```bash
 grep '<卡名>' experiences/.feedback/admission.log 2>/dev/null  # 台账行在
-grep 'status: formal' experiences/formal/<agent>/<卡>/SKILL.md 2>/dev/null  # 准入卡状态+戳
+grep -E 'status.{0,3}formal' experiences/formal/<agent>/<卡>/SKILL.md 2>/dev/null  # 准入卡状态+戳（YAML 引号无关锚）
 ```
 
 ## Gotchas

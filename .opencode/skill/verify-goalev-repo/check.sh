@@ -46,7 +46,7 @@ genfail=$(echo "$gensk" | grep -c '^FAIL')
 [ "$genfail" = 0 ] && ok "四件套契约门禁全绿（$(echo "$gensk"|grep -c '^PASS') 项）" \
   || { bad "四件套契约门禁 ${genfail} 项失败"; echo "$gensk" | grep '^FAIL'; }
 
-4. eval 产物（claims/holdout/run-record/RESULTS 四件+关键锚）+ **harness 可复核链**（eval2 套件入仓，清 /tmp 后仍可重放）
+# 4. eval 产物（claims/holdout/run-record/RESULTS 四件+关键锚）+ **harness 可复核链**（eval2 套件入仓，清 /tmp 后仍可重放）
 for f in claims.md holdout.md run-record.md RESULTS.md; do
   [ -f "eval/$f" ] && ok "eval/$f 在" || bad "eval/$f 缺失"
 done
@@ -82,9 +82,16 @@ echo "$r2" | grep -q 'Invariant LedgerAuthority is violated' && ainv=$((ainv+1))
 cd "$REPO"
 
 # 7. 技能锚定
-for sk in verify-goalev-lifecycle verify-goalev-repo; do
+for sk in verify-goalev-lifecycle verify-goalev-repo verify-goalev; do
   test -f .opencode/skill/$sk/SKILL.md && ok "$sk 技能在位" || bad "$sk 技能缺失"
 done
+# verify-goalev 本体锚（C3 修复：黑盒驱动技能纳入门禁，防内容删改）
+[ -f .opencode/skill/verify-goalev/doctor.sh ] && ok "verify-goalev doctor 在位" || bad "verify-goalev doctor 缺失"
+[ -x .opencode/skill/verify-goalev/doctor.sh ] && ok "doctor 可执行" || bad "doctor 不可执行"
+for f in setup extract judge apply feedback; do
+  test -f .opencode/skill/verify-goalev/features/$f.md && ok "verify-goalev 特性地 $f 在" || bad "特性地 $f 缺失"
+done
+grep -q 'frontmatter\|内容级' .opencode/skill/verify-goalev/doctor.sh && ok "doctor 含内容级断言" || bad "doctor 退化为在场断言"
 sync=$(grep -oE '同步提交：[0-9a-f]+' .opencode/skill/verify-goalev-lifecycle/SKILL.md | head -1)
 sync=${sync#*：}
 if [ -n "$sync" ] && git rev-parse --verify --quiet "${sync}^{commit}" >/dev/null; then

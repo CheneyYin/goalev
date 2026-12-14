@@ -14,8 +14,9 @@ grilling 式七步问询；判据卡五字段（情境条件/观测指标/依据
 
 ```bash
 [ -f goals/<agent>/goal.md ] && grep -q 'goal_version' goals/<agent>/goal.md
-grep -c '情境条件\|观测指标\|依据\|反例\|适用域' goals/<agent>/goal.md  # ≥5 锚
-ls experiences/staging/<agent> experiences/formal/<agent> experiences/.feedback 2>/dev/null | wc -l  # 脚手架齐
+# 五字段词根各自独立判定（表格形态=一行五列也过；A4 修复：不数行数）
+for kw in 情境条件 观测指标 依据 反例 适用域; do grep -q "$kw" goals/<agent>/goal.md || echo "缺 $kw"; done
+[ -d experiences/staging/<agent> ] && [ -d experiences/formal/<agent> ] && [ -d experiences/.feedback ]
 ```
 
 ## Gotchas
