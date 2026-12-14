@@ -6,11 +6,11 @@ cd "$(dirname "$0")/../.."
 pass=0; fail=0
 ok(){ echo "PASS: $1"; pass=$((pass+1)); }
 bad(){ echo "FAIL: $1"; fail=$((fail+1)); }
-EXPECT4="goalev-extract goalev-apply goalev-judge goalev-feedback"
+EXPECT5="goalev-extract goalev-apply goalev-judge goalev-feedback goalev-setup"
 found=$(ls skills/ 2>/dev/null | sort | tr '\n' ' ')
-want=$(echo $EXPECT4 | tr ' ' '\n' | sort | tr '\n' ' ')
-[ "$found" = "$want" ] && ok "四张齐且无多" || bad "skills/ 内容：${found:-空}（期望 $EXPECT4）"
-for s in $EXPECT4; do
+want=$(echo $EXPECT5 | tr ' ' '\n' | sort | tr '\n' ' ')
+[ "$found" = "$want" ] && ok "五张齐且无多" || bad "skills/ 内容：${found:-空}（期望 $EXPECT5）"
+for s in $EXPECT5; do
   f="skills/$s/SKILL.md"
   [ -f "$f" ] || { bad "$f 不存在"; continue; }
   awk '/^---$/{n++;next} n==1' "$f" > /tmp/opencode/fm.txt
@@ -23,10 +23,11 @@ for s in $EXPECT4; do
   [ -z "$badfld" ] && ok "$s 字段 ⊆ 六字段封闭集" || bad "$s 越界字段：$badfld"
   # 契约锚点组：规格 §3 关键语义块（强锚点，整段删除即红）
   case "$s" in
-    goalev-extract) need='收尾 查重 近撞 待议 留痕 goal_version 反例';;
+    goalev-extract) need='收尾 查重 近撞 待议 留痕 goal_version 反例 goalev-setup';;
     goalev-apply)    need='封顶 20 反例 命中 formal 只读 挂载 双验 admission';;
     goalev-judge)    need='独立 subagent 严格盲评 三件 三态 高影响卡人审 holdout 配对 门禁四件 批量重评 复活即重准入 全程不删除 admission.log 物证 reason';;
     goalev-feedback) need='账本 时间戳 K=3 30 天 降级 日落 重准入 reason';;
+    goalev-setup)    need='grilling 判据卡 五字段 goal_version 人审 脚手架 goal.md';;
   esac
   miss=0
   for kw in $need; do grep -q "$kw" "$f" || { bad "$s 缺契约锚点：$kw"; miss=1; }; done
