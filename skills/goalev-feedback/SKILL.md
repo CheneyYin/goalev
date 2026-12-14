@@ -18,7 +18,7 @@ description: goalev 反馈回报。任务收尾时记录用卡与判据对照结
 ## 升降级（读账执行）
 
 1. 按卡聚合。负反馈累加，正反馈清零计数（008-Q1）。
-2. K=3 连续负向反馈即降级。改 frontmatter status 为 demoted，移出常驻路由。全程不删除（008-Q4）。
+2. K=3 连续负向反馈即降级。改 frontmatter status 为 demoted，移出常驻路由，`metadata.reason: feedback`（v0.2 三源可区分）。全程不删除（008-Q4）。
 3. 30 天零命中即日落。status 改 sunset（008-Q1）。K 与 N 为 v0 标定值，运行数据后校准。
 4. 复活走 judge 重准入，本技能不复活卡（v0.1 修订 F1）。
 5. goal.md 版本号高于某卡 goal_version 时提示重评，重评执行归 judge 批量模式（011）。
